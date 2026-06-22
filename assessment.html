@@ -1,0 +1,1267 @@
+﻿ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CarbonLens business assessment wizard for greenhouse gas accounting boundaries.">
+    <title>CarbonLens - Assessment</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="app-active">
+    <!-- Ambient background particles -->
+    <div class="ambient-bg">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+        <div class="glow glow-3"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="main-nav">
+        <div class="nav-left">
+            <a href="#" class="logo" id="logo">
+                <img src="logo.png" alt="CarbonLens Logo">
+            </a>
+            <div class="nav-links">
+                <a href="#" id="nav-products">Products</a>
+                <a href="#" id="nav-company">Company</a>
+            </div>
+        </div>
+        <div class="nav-right">
+            <a href="#" id="nav-solution">Solution</a>
+            <a href="#" id="nav-contact">Contact us</a>
+            <a href="#" class="nav-auth-link" id="nav-login">Log in</a>
+            <a href="#" class="btn-signup" id="nav-signup">Sign up</a>
+            <span class="nav-user" id="nav-user" hidden></span>
+            <button type="button" class="nav-logout" id="nav-logout" hidden>Log out</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-container app-shell" id="app-shell" hidden>
+        <!-- Left Panel: Context & Progress (8 Steps now) -->
+        <aside class="side-panel" id="side-panel">
+            <div class="side-content">
+                <h1 class="side-title">
+                    Let's map your<br>
+                    <span class="highlight">Carbon Footprint</span>
+                </h1>
+                <p class="side-desc">
+                    Setup your GHG Protocol parameters. Our AI will align your operational borders for carbon accounting.
+                </p>
+
+                <!-- Progress Steps -->
+                <div class="progress-tracker" id="progress-tracker">
+                    <div class="progress-step active" data-step="1" id="progress-step-1">
+                        <div class="step-indicator">
+                            <div class="step-dot"></div>
+                            <div class="step-line"></div>
+                        </div>
+                        <div class="step-info">
+                            <span class="step-label">Step 01</span>
+                            <span class="step-name">Firmographics & Temporal</span>
+                        </div>
+                    </div>
+                    <div class="progress-step" data-step="2" id="progress-step-2">
+                        <div class="step-indicator">
+                            <div class="step-dot"></div>
+                            <div class="step-line"></div>
+                        </div>
+                        <div class="step-info">
+                            <span class="step-label">Step 02</span>
+                            <span class="step-name">Boundaries & Exclusions</span>
+                        </div>
+                    </div>
+                    <div class="progress-step" data-step="3" id="progress-step-3">
+                        <div class="step-indicator">
+                            <div class="step-dot"></div>
+                            <div class="step-line"></div>
+                        </div>
+                        <div class="step-info">
+                            <span class="step-label">Step 03</span>
+                            <span class="step-name">Facilities & Tenancy</span>
+                        </div>
+                    </div>
+                    <div class="progress-step" data-step="4" id="progress-step-4">
+                        <div class="step-indicator">
+                            <div class="step-dot"></div>
+                            <div class="step-line"></div>
+                        </div>
+                        <div class="step-info">
+                            <span class="step-label">Step 04</span>
+                            <span class="step-name">Vehicles & Logistics</span>
+                        </div>
+                    </div>
+                    <div class="progress-step" data-step="5" id="progress-step-5">
+                        <div class="step-indicator">
+                            <div class="step-dot"></div>
+                            <div class="step-line"></div>
+                        </div>
+                        <div class="step-info">
+                            <span class="step-label">Step 05</span>
+                            <span class="step-name">Value Chain Procurement</span>
+                        </div>
+                    </div>
+                    <div class="progress-step" data-step="6" id="progress-step-6">
+                        <div class="step-indicator">
+                            <div class="step-dot"></div>
+                            <div class="step-line"></div>
+                        </div>
+                        <div class="step-info">
+                            <span class="step-label">Step 06</span>
+                            <span class="step-name">People & Commuting</span>
+                        </div>
+                    </div>
+                    <div class="progress-step" data-step="7" id="progress-step-7">
+                        <div class="step-indicator">
+                            <div class="step-dot"></div>
+                            <div class="step-line"></div>
+                        </div>
+                        <div class="step-info">
+                            <span class="step-label">Step 07</span>
+                            <span class="step-name">Downstream Lifecycles</span>
+                        </div>
+                    </div>
+                    <div class="progress-step" data-step="8" id="progress-step-8">
+                        <div class="step-indicator">
+                            <div class="step-dot"></div>
+                        </div>
+                        <div class="step-info">
+                            <span class="step-label">Step 08</span>
+                            <span class="step-name">Specialized Structures</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom branding watermark -->
+            <div class="side-watermark">CARBON LENS</div>
+        </aside>
+
+        <!-- Right Panel: Form Area -->
+        <section class="form-panel" id="form-panel">
+            
+            <!-- STEP 1: Firmographics, Sector, and Temporal Settings -->
+            <div class="form-step active" id="form-step-1">
+                <div class="form-header">
+                    <span class="form-step-tag">Step 01</span>
+                    <h2 class="form-title">Firmographics & Temporal Settings</h2>
+                    <p class="form-subtitle">Define your organization's classification, footprint locations, and reporting timelines.</p>
+                </div>
+
+                <div class="form-body">
+                    <!-- 1. Primary Industry Classification -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">1. Primary Industry Classification</h3>
+                        
+                        <div class="input-group" id="group-org-name">
+                            <label for="org-name">What is the legally registered name of your organization?</label>
+                            <div class="input-wrapper">
+                                <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <rect x="3" y="3" width="18" height="18" rx="3"/>
+                                    <path d="M9 3v18M3 9h18"/>
+                                </svg>
+                                <input type="text" id="org-name" placeholder="Organization name" autocomplete="organization">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-group" id="group-sector">
+                                <label for="sector">Which economic sector best describes your primary business?</label>
+                                <div class="select-wrapper">
+                                    <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <path d="M2 20h20M5 20V10l4-6v16M13 20V4l4 4v12M21 20v-6l-4-2"/>
+                                    </svg>
+                                    <select id="sector">
+                                        <option value="" disabled selected>Select sector</option>
+                                        <option value="technology">Technology</option>
+                                        <option value="manufacturing">Manufacturing</option>
+                                        <option value="retail">Retail</option>
+                                        <option value="healthcare">Healthcare</option>
+                                        <option value="finance">Finance</option>
+                                        <option value="education">Education</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                    <svg class="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M6 9l6 6 6-6"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <div class="input-group" id="group-class-code">
+                                <label for="class-code">Industry Classification Code (e.g., NAICS, NIC, ISIC)</label>
+                                <div class="input-wrapper autocomplete-wrapper" id="autocomplete-class-code">
+                                    <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20M4 19.5V3.5A2.5 2.5 0 0 1 6.5 1m13.5 3v18"/>
+                                    </svg>
+                                    <input type="text" id="class-code" placeholder="Type to search codes..." autocomplete="off">
+                                    <div class="autocomplete-suggestions" id="suggestions-class-code"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Geographic Operational Footprint -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">2. Geographic Operational Footprint</h3>
+                        
+                        <div class="input-row">
+                            <div class="input-group" id="group-hq-country">
+                                <label for="hq-country">In which country is your global headquarters located?</label>
+                                <div class="select-wrapper">
+                                    <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                                        <circle cx="12" cy="9" r="2.5"/>
+                                    </svg>
+                                    <select id="hq-country">
+                                        <option value="" disabled selected>Select country</option>
+                                        <option value="US">United States</option>
+                                        <option value="GB">United Kingdom</option>
+                                        <option value="IN">India</option>
+                                        <option value="CA">Canada</option>
+                                        <option value="DE">Germany</option>
+                                        <option value="FR">France</option>
+                                        <option value="JP">Japan</option>
+                                        <option value="AU">Australia</option>
+                                    </select>
+                                    <svg class="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M6 9l6 6 6-6"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <div class="input-group" id="group-total-countries">
+                                <label for="total-countries">Total countries with physical operations?</label>
+                                <div class="input-wrapper">
+                                    <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10A15.3 15.3 0 0 1 12 2zM2 12h20"/>
+                                    </svg>
+                                    <input type="number" id="total-countries" min="1" value="1" placeholder="e.g. 3">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="input-group" id="group-primary-facilities">
+                            <label>List the specific countries/states where your primary facilities are located</label>
+                            <div class="tag-input-container" id="tag-container-facilities">
+                                <div class="tags-list" id="tags-list-facilities">
+                                    <!-- Dynamic tags render here -->
+                                </div>
+                                <input type="text" id="tag-input-facilities" placeholder="Type country/state and press Enter">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Reporting Period and Base Year Definition -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">3. Reporting Period and Base Year Definition</h3>
+                        
+                        <div class="input-group" id="group-reporting-period">
+                            <label>Which specific 12-month period are you calculating emissions for right now?</label>
+                            <div class="input-row compact">
+                                <div class="input-wrapper">
+                                    <span class="input-prefix-label">Start Date</span>
+                                    <input type="date" id="period-start">
+                                </div>
+                                <div class="input-wrapper">
+                                    <span class="input-prefix-label">End Date</span>
+                                    <input type="date" id="period-end">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-group" id="group-has-base-year">
+                                <label>Have you previously calculated a historical "Base Year"?</label>
+                                <div class="toggle-group" id="toggle-base-year">
+                                    <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                    <button type="button" class="toggle-btn active" data-value="no">No</button>
+                                </div>
+                            </div>
+
+                            <div class="input-group conditional hidden" id="group-base-year-select">
+                                <label for="base-year">What year is your official Base Year?</label>
+                                <div class="select-wrapper">
+                                    <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+                                    </svg>
+                                    <select id="base-year">
+                                        <option value="" disabled selected>Select base year</option>
+                                        <option value="2025">2025</option>
+                                        <option value="2024">2024</option>
+                                        <option value="2023">2023</option>
+                                        <option value="2022">2022</option>
+                                        <option value="2021">2021</option>
+                                        <option value="2020">2020</option>
+                                    </select>
+                                    <svg class="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M6 9l6 6 6-6"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Mergers, Acquisitions, and Divestitures -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">4. Mergers, Acquisitions, and Divestitures</h3>
+                        
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Did you acquire new businesses/physical assets in this period?</label>
+                                <div class="toggle-group" id="toggle-acquire">
+                                    <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                    <button type="button" class="toggle-btn active" data-value="no">No</button>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label>Did you sell off (divest) any parts of the business?</label>
+                                <div class="toggle-group" id="toggle-divest">
+                                    <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                    <button type="button" class="toggle-btn active" data-value="no">No</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="input-group conditional hidden" id="group-operations-change-pct">
+                            <label for="change-pct">Roughly what percentage of your total operations changed due to these transactions?</label>
+                            <div class="input-wrapper has-suffix">
+                                <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                                </svg>
+                                <input type="number" id="change-pct" min="0" max="100" placeholder="e.g. 15">
+                                <span class="input-suffix">%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Baseline Significance Threshold -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">5. Baseline Significance Threshold</h3>
+                        
+                        <div class="input-group">
+                            <label>At what threshold do you legally require a recalculation of your base year?</label>
+                            <div class="radio-cards compact-cards count-3">
+                                <label class="radio-card" for="threshold-5">
+                                    <input type="radio" name="threshold" id="threshold-5" value="5" checked>
+                                    <div class="radio-card-inner">
+                                        <span class="target-pct">5%</span>
+                                        <span class="radio-card-desc">Standard recommended</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card" for="threshold-10">
+                                    <input type="radio" name="threshold" id="threshold-10" value="10">
+                                    <div class="radio-card-inner">
+                                        <span class="target-pct">10%</span>
+                                        <span class="radio-card-desc">Higher threshold</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card" for="threshold-custom">
+                                    <input type="radio" name="threshold" id="threshold-custom" value="custom">
+                                    <div class="radio-card-inner">
+                                        <span class="target-pct">Custom</span>
+                                        <span class="radio-card-desc">Enter own threshold</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="input-group conditional hidden" id="group-custom-threshold">
+                            <label for="custom-threshold-input">Specify custom base year recalculation threshold</label>
+                            <div class="input-wrapper has-suffix">
+                                <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M12 2v20"/>
+                                </svg>
+                                <input type="number" id="custom-threshold-input" min="0.1" max="100" step="0.1" placeholder="e.g. 7.5">
+                                <span class="input-suffix">%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6. Corporate Financial and Headcount Scale -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">6. Corporate Financial and Headcount Scale</h3>
+                        
+                        <div class="input-row">
+                            <div class="input-group" id="group-revenue">
+                                <label for="gross-revenue">What was your organization's total gross revenue?</label>
+                                <div class="double-wrapper">
+                                    <select id="currency" class="compact-select">
+                                        <option value="USD">USD ($)</option>
+                                        <option value="EUR">EUR (â‚¬)</option>
+                                        <option value="INR">INR (â‚¹)</option>
+                                        <option value="GBP">GBP (Â£)</option>
+                                    </select>
+                                    <input type="number" id="gross-revenue" placeholder="Gross revenue scale">
+                                </div>
+                            </div>
+
+                            <div class="input-group" id="group-headcount">
+                                <label for="headcount">Total average FTE employee headcount for this period?</label>
+                                <div class="input-wrapper">
+                                    <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                                    </svg>
+                                    <input type="number" id="headcount" placeholder="FTE Employees count">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: Boundaries & Exclusions -->
+            <div class="form-step" id="form-step-2">
+                <div class="form-header">
+                    <span class="form-step-tag">Step 02</span>
+                    <h2 class="form-title">Consolidation approach & Exclusions</h2>
+                    <p class="form-subtitle">Choose how to claim ownership of emissions and report structural exclusions.</p>
+                </div>
+
+                <div class="form-body">
+                    <!-- 7. Corporate Consolidation Approach -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">7. Corporate Consolidation Approach</h3>
+                        
+                        <div class="input-group">
+                            <label>Which legal accounting method will you use to claim ownership of emissions?</label>
+                            <div class="radio-cards-vertical">
+                                <label class="radio-card-vertical-item" for="method-operational">
+                                    <input type="radio" name="consolidation-method" id="method-operational" value="operational" checked>
+                                    <div class="radio-card-vertical-inner">
+                                        <div class="radio-indicator"></div>
+                                        <div class="radio-text">
+                                            <span class="title">Operational Control <span class="badge">Recommended</span></span>
+                                            <span class="desc">We report 100% of emissions for spaces where we make the rules and run the day-to-day operations.</span>
+                                        </div>
+                                    </div>
+                                </label>
+                                
+                                <label class="radio-card-vertical-item" for="method-financial">
+                                    <input type="radio" name="consolidation-method" id="method-financial" value="financial">
+                                    <div class="radio-card-vertical-inner">
+                                        <div class="radio-indicator"></div>
+                                        <div class="radio-text">
+                                            <span class="title">Financial Control</span>
+                                            <span class="desc">We report 100% of emissions for entities where we direct the financial and operating policies.</span>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <label class="radio-card-vertical-item" for="method-equity">
+                                    <input type="radio" name="consolidation-method" id="method-equity" value="equity">
+                                    <div class="radio-card-vertical-inner">
+                                        <div class="radio-indicator"></div>
+                                        <div class="radio-text">
+                                            <span class="title">Equity Share</span>
+                                            <span class="desc">We report emissions based on our exact financial percentage of equity ownership in each asset.</span>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 8. Subsidiary and Joint Venture Inventory -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">8. Subsidiary and Joint Venture Inventory</h3>
+                        
+                        <div class="input-group">
+                            <label>Does your organization own subsidiaries, joint ventures, or share ownership of physical assets?</label>
+                            <div class="toggle-group" id="toggle-own-subsidiaries">
+                                <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                <button type="button" class="toggle-btn active" data-value="no">No</button>
+                            </div>
+                        </div>
+
+                        <div class="input-group conditional hidden" id="group-subsidiary-table">
+                            <label>List your subsidiaries, ownership share, and control status</label>
+                            <div class="table-container">
+                                <table class="custom-data-table" id="table-subsidiaries">
+                                    <thead>
+                                        <tr>
+                                            <th>Entity/Asset Name</th>
+                                            <th>% Ownership</th>
+                                            <th>Operational Control?</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="subsidiary-rows">
+                                        <!-- Dynamic table rows go here -->
+                                    </tbody>
+                                </table>
+                                <button type="button" class="btn btn-ghost btn-add-row" id="btn-add-subsidiary">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 5v14M5 12h14"/>
+                                    </svg>
+                                    Add Entity / Asset
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 9. De Minimis Corporate Exclusions -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">9. De Minimis Corporate Exclusions</h3>
+                        
+                        <div class="input-group">
+                            <label>Are there any small, remote, or minor operations you are intentionally excluding from calculations?</label>
+                            <div class="toggle-group" id="toggle-exclusions">
+                                <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                <button type="button" class="toggle-btn active" data-value="no">No</button>
+                            </div>
+                        </div>
+
+                        <div class="input-group conditional hidden" id="group-exclusions-detail">
+                            <label for="exclusions-justification">Name the excluded operations and justify why (Max 5% total allowed legally)</label>
+                            <div class="textarea-wrapper">
+                                <textarea id="exclusions-justification" rows="3" placeholder="e.g. Remote storage closet in Seattle office, energy usage is negligible and no utility meters are present."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3: Real Estate, Tenancy, and Facilities -->
+            <div class="form-step" id="form-step-3">
+                <div class="form-header">
+                    <span class="form-step-tag">Step 03</span>
+                    <h2 class="form-title">Facilities & Real Estate Register</h2>
+                    <p class="form-subtitle">Record building energy configurations, fuel combustions, and backup utilities.</p>
+                </div>
+
+                <div class="form-body">
+                    <!-- 10. Real Estate Property Asset Register -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">10. Real Estate Property Asset Register</h3>
+                        
+                        <div class="input-group" id="group-total-buildings">
+                            <label for="total-buildings">How many total physical buildings/facilities does your company operate?</label>
+                            <div class="input-wrapper">
+                                <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M3 21h18M9 21V9a3 3 0 0 1 3-3h0a3 3 0 0 1 3 3v12"/>
+                                </svg>
+                                <input type="number" id="total-buildings" min="0" value="0" placeholder="e.g. 4">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-group" id="group-owned-buildings">
+                                <label for="owned-buildings">Of these, how many do you fully own?</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="owned-buildings" min="0" value="0" placeholder="Owned count">
+                                </div>
+                            </div>
+                            <div class="input-group" id="group-leased-buildings">
+                                <label for="leased-buildings">And how many do you lease?</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="leased-buildings" min="0" value="0" placeholder="Leased count">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 11. Sub-Metered and Shared Office Utilities -->
+                    <div class="section-card conditional hidden" id="group-leased-utilities">
+                        <h3 class="card-section-title">11. Sub-Metered and Shared Office Utilities</h3>
+                        
+                        <div class="input-group">
+                            <label>For leased spaces, do you have dedicated meters or are utilities bundled/shared?</label>
+                            <div class="radio-cards count-3">
+                                <label class="radio-card" for="meters-dedicated">
+                                    <input type="radio" name="leased-meters" id="meters-dedicated" value="dedicated" checked>
+                                    <div class="radio-card-inner">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                                        <span class="radio-card-title">Dedicated Meters</span>
+                                        <span class="radio-card-desc">Independent bills</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card" for="meters-bundled">
+                                    <input type="radio" name="leased-meters" id="meters-bundled" value="bundled">
+                                    <div class="radio-card-inner">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/></svg>
+                                        <span class="radio-card-title">Bundled / Shared</span>
+                                        <span class="radio-card-desc">Included in rent</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card" for="meters-mix">
+                                    <input type="radio" name="leased-meters" id="meters-mix" value="mix">
+                                    <div class="radio-card-inner">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/></svg>
+                                        <span class="radio-card-title">A Mix of Both</span>
+                                        <span class="radio-card-desc">Some separate, some shared</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 12. On-Site Stationary Fuel Combustion -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">12. On-Site Stationary Fuel Combustion</h3>
+                        
+                        <div class="input-group">
+                            <label>Do any facilities burn fuel on-site (e.g. gas boilers, industrial kilns, coal furnaces)?</label>
+                            <div class="toggle-group" id="toggle-stationary-fuel">
+                                <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                <button type="button" class="toggle-btn active" data-value="no">No</button>
+                            </div>
+                        </div>
+
+                        <div class="input-group conditional hidden" id="group-stationary-fuels-chips">
+                            <label>Which fuels do you regularly purchase and burn on-site?</label>
+                            <div class="chip-grid" id="grid-stationary-fuels">
+                                <button type="button" class="chip" data-value="natural-gas" id="chip-stat-gas">Natural Gas</button>
+                                <button type="button" class="chip" data-value="diesel" id="chip-stat-diesel">Diesel</button>
+                                <button type="button" class="chip" data-value="propane" id="chip-stat-propane">Propane / LPG</button>
+                                <button type="button" class="chip" data-value="coal" id="chip-stat-coal">Coal</button>
+                                <button type="button" class="chip" data-value="fuel-oil" id="chip-stat-fueloil">Fuel Oil</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 13. Emergency Backup Infrastructure -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">13. Emergency Backup Infrastructure</h3>
+                        
+                        <div class="input-group">
+                            <label>Do you operate diesel, gasoline, or propane emergency backup generators?</label>
+                            <div class="toggle-group" id="toggle-backup-generator">
+                                <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                <button type="button" class="toggle-btn active" data-value="no">No</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 14. Chemical Refrigerant and HVAC Inventory -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">14. Chemical Refrigerant and HVAC Inventory</h3>
+                        
+                        <div class="input-group">
+                            <label>Do your facilities use central air conditioning, chiller plants, or commercial refrigeration?</label>
+                            <div class="toggle-group" id="toggle-has-hvac">
+                                <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                <button type="button" class="toggle-btn active" data-value="no">No</button>
+                            </div>
+                        </div>
+
+                        <div class="input-group conditional hidden" id="group-hvac-recharge">
+                            <label>Have any units required repairs or "Freon/refrigerant gas refills" during this year?</label>
+                            <div class="toggle-group count-3" id="toggle-hvac-refills">
+                                <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                <button type="button" class="toggle-btn" data-value="no">No</button>
+                                <button type="button" class="toggle-btn active" data-value="dontknow">Don't Know</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 15. On-Site Renewable Energy -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">15. On-Site Renewable Energy</h3>
+                        
+                        <div class="input-group">
+                            <label>Do you have company-owned solar panels, wind turbines, or solar water heaters installed?</label>
+                            <div class="toggle-group" id="toggle-renewables">
+                                <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                <button type="button" class="toggle-btn active" data-value="no">No</button>
+                            </div>
+                        </div>
+
+                        <div class="input-group conditional hidden" id="group-recs">
+                            <label>Do you legally retain the Renewable Energy Certificates (RECs) for power generated?</label>
+                            <div class="radio-cards count-3">
+                                <label class="radio-card" for="recs-retain">
+                                    <input type="radio" name="recs-method" id="recs-retain" value="retain" checked>
+                                    <div class="radio-card-inner">
+                                        <span class="radio-card-title">Retain</span>
+                                        <span class="radio-card-desc">Keep environmental attributes</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card" for="recs-sell">
+                                    <input type="radio" name="recs-method" id="recs-sell" value="sell">
+                                    <div class="radio-card-inner">
+                                        <span class="radio-card-title">Sell</span>
+                                        <span class="radio-card-desc">Sell attributes back to grid</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card" for="recs-unsure">
+                                    <input type="radio" name="recs-method" id="recs-unsure" value="unsure">
+                                    <div class="radio-card-inner">
+                                        <span class="radio-card-title">Unsure</span>
+                                        <span class="radio-card-desc">Pending review</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 16. Biogenic Energy Source Audit -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">16. Biogenic Energy Source Audit</h3>
+                        
+                        <div class="input-group">
+                            <label>Does your company burn organic materials (wood, biomass, biofuels) for heating/manufacturing?</label>
+                            <div class="toggle-group" id="toggle-biogenic">
+                                <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                <button type="button" class="toggle-btn active" data-value="no">No</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 4: Vehicles & Logistics -->
+            <div class="form-step" id="form-step-4">
+                <div class="form-header">
+                    <span class="form-step-tag">Step 04</span>
+                    <h2 class="form-title">Vehicles & Freight Logistics</h2>
+                    <p class="form-subtitle">Track carbon outputs for owned vehicle fleets, inbound deliveries, and outbound shipping.</p>
+                </div>
+
+                <div class="form-body">
+                    <!-- 17. Direct Fleet Vehicle Ownership -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">17. Direct Fleet Vehicle Ownership</h3>
+                        
+                        <div class="input-group">
+                            <label>Does your company own or long-term lease any vehicles (company cars, vans, trucks, forklifts)?</label>
+                            <div class="toggle-group" id="toggle-own-vehicles">
+                                <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                <button type="button" class="toggle-btn active" data-value="no">No</button>
+                            </div>
+                        </div>
+
+                        <div class="input-group conditional hidden" id="group-fleet-tracking">
+                            <label>How do you primarily track their usage?</label>
+                            <div class="radio-cards-vertical">
+                                <label class="radio-card-vertical-item" for="track-fuel">
+                                    <input type="radio" name="fleet-tracking" id="track-fuel" value="fuel" checked>
+                                    <div class="radio-card-vertical-inner">
+                                        <div class="radio-indicator"></div>
+                                        <div class="radio-text">
+                                            <span class="title">Fuel Purchase Receipts</span>
+                                            <span class="desc">We track gallons/liters of fuel bought using company cards or invoices.</span>
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="radio-card-vertical-item" for="track-mileage">
+                                    <input type="radio" name="fleet-tracking" id="track-mileage" value="mileage">
+                                    <div class="radio-card-vertical-inner">
+                                        <div class="radio-indicator"></div>
+                                        <div class="radio-text">
+                                            <span class="title">Mileage / Telematics Tracking</span>
+                                            <span class="desc">Odometer readings, GPS trackers, or travel logbooks are maintained.</span>
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="radio-card-vertical-item" for="track-spend">
+                                    <input type="radio" name="fleet-tracking" id="track-spend" value="spend">
+                                    <div class="radio-card-vertical-inner">
+                                        <div class="radio-indicator"></div>
+                                        <div class="radio-text">
+                                            <span class="title">Total Dollars Spent on Fuel</span>
+                                            <span class="desc">Financial records only â€” we estimate fuel volume based on average local prices.</span>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 18. Upstream Logistics (Inbound Freight) -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">18. Upstream Logistics (Inbound Freight)</h3>
+                        
+                        <div class="input-group">
+                            <label>How do raw materials and supplies reach your facilities?</label>
+                            <div class="radio-cards-vertical">
+                                <label class="radio-card-vertical-item" for="upstream-own">
+                                    <input type="radio" name="upstream-shipping" id="upstream-own" value="own" checked>
+                                    <div class="radio-card-vertical-inner">
+                                        <div class="radio-indicator"></div>
+                                        <div class="radio-text">
+                                            <span class="title">Own Company Trucks</span>
+                                            <span class="desc">Logistics operations are fully in-house.</span>
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="radio-card-vertical-item" for="upstream-third">
+                                    <input type="radio" name="upstream-shipping" id="upstream-third" value="third">
+                                    <div class="radio-card-vertical-inner">
+                                        <div class="radio-indicator"></div>
+                                        <div class="radio-text">
+                                            <span class="title">Third-party Logistics (3PL)</span>
+                                            <span class="desc">We hire services like FedEx, DHL, freight lines, cargo shipping or rail lines.</span>
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="radio-card-vertical-item" for="upstream-mix">
+                                    <input type="radio" name="upstream-shipping" id="upstream-mix" value="mix">
+                                    <div class="radio-card-vertical-inner">
+                                        <div class="radio-indicator"></div>
+                                        <div class="radio-text">
+                                            <span class="title">A Mix of Both</span>
+                                            <span class="desc">Both internal transport resources and external contractors are utilized.</span>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 19. Downstream Logistics (Outbound Freight) -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">19. Downstream Logistics (Outbound Freight)</h3>
+                        
+                        <div class="input-group">
+                            <label>Who pays for and controls the shipment of your finished products to customers?</label>
+                            <div class="radio-cards-vertical">
+                                <label class="radio-card-vertical-item" for="downstream-pay-third">
+                                    <input type="radio" name="downstream-shipping" id="downstream-pay-third" value="pay-third" checked>
+                                    <div class="radio-card-vertical-inner">
+                                        <div class="radio-indicator"></div>
+                                        <div class="radio-text">
+                                            <span class="title">We pay for and arrange third-party shipping</span>
+                                            <span class="desc">Standard commercial shipping paid by our company.</span>
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="radio-card-vertical-item" for="downstream-own">
+                                    <input type="radio" name="downstream-shipping" id="downstream-own" value="own">
+                                    <div class="radio-card-vertical-inner">
+                                        <div class="radio-indicator"></div>
+                                        <div class="radio-text">
+                                            <span class="title">We use our own delivery fleet</span>
+                                            <span class="desc">Direct transport of goods by our internal vehicle assets.</span>
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="radio-card-vertical-item" for="downstream-customer">
+                                    <input type="radio" name="downstream-shipping" id="downstream-customer" value="customer">
+                                    <div class="radio-card-vertical-inner">
+                                        <div class="radio-indicator"></div>
+                                        <div class="radio-text">
+                                            <span class="title">The customer pays for and arranges the pickup (FOB Origin)</span>
+                                            <span class="desc">The logistics footprint belongs to the customer once they pick it up.</span>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 5: Value Chain Procurement -->
+            <div class="form-step" id="form-step-5">
+                <div class="form-header">
+                    <span class="form-step-tag">Step 05</span>
+                    <h2 class="form-title">Procurement & Value Chain Materials</h2>
+                    <p class="form-subtitle">Supply chain materials, capital goods infrastructure, and digital clouds.</p>
+                </div>
+
+                <div class="form-body">
+                    <!-- 20. Direct Raw Material Procurement -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">20. Direct Raw Material Procurement</h3>
+                        
+                        <div class="input-group">
+                            <label>Does your company purchase physical raw materials or components to manufacture products?</label>
+                            <div class="toggle-group" id="toggle-raw-materials">
+                                <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                <button type="button" class="toggle-btn active" data-value="no">No</button>
+                            </div>
+                        </div>
+
+                        <div class="input-group conditional hidden" id="group-material-categories">
+                            <label>Select the top 3 material categories you purchase the most by weight or financial spend</label>
+                            <div class="chip-grid" id="grid-material-categories">
+                                <button type="button" class="chip" data-value="metals">Steel / Metals</button>
+                                <button type="button" class="chip" data-value="plastics">Plastics / Polymers</button>
+                                <button type="button" class="chip" data-value="food">Food Ingredients</button>
+                                <button type="button" class="chip" data-value="fabrics">Fabrics / Textiles</button>
+                                <button type="button" class="chip" data-value="minerals">Concrete / Minerals</button>
+                                <button type="button" class="chip" data-value="chemicals">Chemical products</button>
+                                <button type="button" class="chip" data-value="paper">Paper / Packaging</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 21. Capital Goods and Fixed Assets -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">21. Capital Goods and Fixed Assets</h3>
+                        
+                        <div class="input-group">
+                            <label>Did your company make major infrastructure purchases (heavy machinery, new buildings, large server racks)?</label>
+                            <div class="toggle-group" id="toggle-capital-goods">
+                                <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                <button type="button" class="toggle-btn active" data-value="no">No</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 22. Utility Extraction (Energy-Related Activities) -->
+                    <div class="info-note-card">
+                        <div class="info-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8CC63F" stroke-width="2">
+                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                            </svg>
+                        </div>
+                        <div class="info-text">
+                            <h4>22. Utility Extraction (Energy-Related Activities)</h4>
+                            <p><strong>Note on Automation:</strong> CarbonLens automatically calculates transmission & distribution grid losses on energy purchases entered elsewhere in your profile. No additional data input is required from you.</p>
+                        </div>
+                    </div>
+
+                    <!-- 23. Waste Stream Disposal -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">23. Waste Stream Disposal</h3>
+                        
+                        <div class="input-group">
+                            <label>How is the physical waste generated at your facilities primarily disposed of?</label>
+                            <div class="chip-grid" id="grid-waste-disposal">
+                                <button type="button" class="chip" data-value="landfill">Sent to Landfill</button>
+                                <button type="button" class="chip" data-value="incinerated">Incinerated</button>
+                                <button type="button" class="chip" data-value="recycled">Recycled</button>
+                                <button type="button" class="chip" data-value="composted">Composted</button>
+                                <button type="button" class="chip" data-value="hazardous">Specialized Hazardous Waste Treatment</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 24. Third-Party Digital and Cloud Infrastructure -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">24. Third-Party Digital and Cloud Infrastructure</h3>
+                        
+                        <div class="input-group">
+                            <label>Does your organization use third-party cloud computing or data center hosting (e.g. AWS, Azure, GCP)?</label>
+                            <div class="toggle-group" id="toggle-has-cloud">
+                                <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                <button type="button" class="toggle-btn active" data-value="no">No</button>
+                            </div>
+                        </div>
+
+                        <div class="input-group conditional hidden" id="group-cloud-energy">
+                            <label>Can you obtain exact server energy usage reports from your provider?</label>
+                            <div class="radio-cards count-2">
+                                <label class="radio-card" for="cloud-exact">
+                                    <input type="radio" name="cloud-metric" id="cloud-exact" value="exact" checked>
+                                    <div class="radio-card-inner">
+                                        <span class="radio-card-title">Can get exact energy usage</span>
+                                        <span class="radio-card-desc">Detailed kWh specs available</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card" for="cloud-spend">
+                                    <input type="radio" name="cloud-metric" id="cloud-spend" value="spend">
+                                    <div class="radio-card-inner">
+                                        <span class="radio-card-title">Only have financial spend</span>
+                                        <span class="radio-card-desc">Calculated via hosting costs</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 6: People Operations & Commuting -->
+            <div class="form-step" id="form-step-6">
+                <div class="form-header">
+                    <span class="form-step-tag">Step 06</span>
+                    <h2 class="form-title">People Operations & Travel</h2>
+                    <p class="form-subtitle">Calculate staff commuting methodologies and business travel variables.</p>
+                </div>
+
+                <div class="form-body">
+                    <!-- 25. Corporate Business Travel -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">25. Corporate Business Travel</h3>
+                        
+                        <div class="input-group">
+                            <label>Do employees travel using commercial flights, trains, rental cars, or hotels paid by the company?</label>
+                            <div class="toggle-group" id="toggle-business-travel">
+                                <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                <button type="button" class="toggle-btn active" data-value="no">No</button>
+                            </div>
+                        </div>
+
+                        <div class="input-group conditional hidden" id="group-travel-gray-fleet">
+                            <label>Do employees use personal cars for official business and get reimbursed for mileage ("gray fleet")?</label>
+                            <div class="toggle-group" id="toggle-gray-fleet">
+                                <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                <button type="button" class="toggle-btn active" data-value="no">No</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 26. Employee Commuting and Work-from-Home -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">26. Employee Commuting and Work-from-Home</h3>
+                        
+                        <div class="input-group">
+                            <label>What is the primary work model for your employees?</label>
+                            <div class="radio-cards count-3">
+                                <label class="radio-card" for="work-office">
+                                    <input type="radio" name="work-model" id="work-office" value="office" checked>
+                                    <div class="radio-card-inner">
+                                        <span class="radio-card-title">100% In-Office</span>
+                                        <span class="radio-card-desc">Full physical attendance</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card" for="work-hybrid">
+                                    <input type="radio" name="work-model" id="work-hybrid" value="hybrid">
+                                    <div class="radio-card-inner">
+                                        <span class="radio-card-title">Hybrid</span>
+                                        <span class="radio-card-desc">Mixed work settings</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card" for="work-remote">
+                                    <input type="radio" name="work-model" id="work-remote" value="remote">
+                                    <div class="radio-card-inner">
+                                        <span class="radio-card-title">100% Remote</span>
+                                        <span class="radio-card-desc">Fully decentralized</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="input-group" id="group-commute-tracking">
+                            <label>Do you survey employees to track how they commute, or will you estimate?</label>
+                            <div class="radio-cards count-2">
+                                <label class="radio-card" for="commute-survey">
+                                    <input type="radio" name="commute-track" id="commute-survey" value="survey" checked>
+                                    <div class="radio-card-inner">
+                                        <span class="radio-card-title">We have survey data</span>
+                                        <span class="radio-card-desc">Input exact mileage records</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card" for="commute-estimate">
+                                    <input type="radio" name="commute-track" id="commute-estimate" value="estimate">
+                                    <div class="radio-card-inner">
+                                        <span class="radio-card-title">App needs to estimate</span>
+                                        <span class="radio-card-desc">Using regional averages</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 7: Downstream Lifecycles -->
+            <div class="form-step" id="form-step-7">
+                <div class="form-header">
+                    <span class="form-step-tag">Step 07</span>
+                    <h2 class="form-title">Downstream Value Chain & Product Lifecycles</h2>
+                    <p class="form-subtitle">Renting out assets, physical product usage profiles, and product lifespans.</p>
+                </div>
+
+                <div class="form-body">
+                    <!-- 27. Downstream Leased Asset Portfolio -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">27. Downstream Leased Asset Portfolio</h3>
+                        
+                        <div class="input-group">
+                            <label>Does your company act as a landlord (owning and renting out offices, storefronts, heavy equipment)?</label>
+                            <div class="toggle-group" id="toggle-is-landlord">
+                                <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                <button type="button" class="toggle-btn active" data-value="no">No</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 28. Customer Product-Utilization Energy -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">28. Customer Product-Utilization Energy</h3>
+                        
+                        <div class="input-group">
+                            <label>Do physical products you sell require electricity, batteries, or fossil fuels to operate?</label>
+                            <div class="toggle-group count-3" id="toggle-product-needs-energy">
+                                <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                <button type="button" class="toggle-btn" data-value="no">No</button>
+                                <button type="button" class="toggle-btn active" data-value="na">N/A (Software/Service)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 29. Product Lifespan and End-of-Life Disposal -->
+                    <div class="section-card conditional hidden" id="group-product-disposal">
+                        <h3 class="card-section-title">29. Product Lifespan and End-of-Life Disposal</h3>
+                        
+                        <div class="input-group" id="group-lifespan">
+                            <label for="product-lifespan">What is the estimated physical lifespan of your product (in years)?</label>
+                            <div class="input-wrapper has-suffix">
+                                <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+                                </svg>
+                                <input type="number" id="product-lifespan" min="1" placeholder="e.g. 5">
+                                <span class="input-suffix">Years</span>
+                            </div>
+                        </div>
+
+                        <div class="input-group" id="group-end-of-life">
+                            <label>What happens to your product when the consumer is done with it?</label>
+                            <div class="radio-cards count-3">
+                                <label class="radio-card" for="eol-trash">
+                                    <input type="radio" name="product-eol" id="eol-trash" value="trash" checked>
+                                    <div class="radio-card-inner">
+                                        <span class="radio-card-title">Normal Trash / Landfill</span>
+                                        <span class="radio-card-desc">No recycling value</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card" for="eol-recyclable">
+                                    <input type="radio" name="product-eol" id="eol-recyclable" value="recyclable">
+                                    <div class="radio-card-inner">
+                                        <span class="radio-card-title">Highly Recyclable</span>
+                                        <span class="radio-card-desc">Consumer recycles material</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card" for="eol-takeback">
+                                    <input type="radio" name="product-eol" id="eol-takeback" value="takeback">
+                                    <div class="radio-card-inner">
+                                        <span class="radio-card-title">Formal Take-back</span>
+                                        <span class="radio-card-desc">Company refurbish program</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 8: Specialized Corporate Structures -->
+            <div class="form-step" id="form-step-8">
+                <div class="form-header">
+                    <span class="form-step-tag">Step 08</span>
+                    <h2 class="form-title">Specialized Corporate Structures</h2>
+                    <p class="form-subtitle">Setup configuration for franchises and financial investment portfolios.</p>
+                </div>
+
+                <div class="form-body">
+                    <!-- 30. Franchise Operational Structure -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">30. Franchise Operational Structure</h3>
+                        
+                        <div class="input-group">
+                            <label>Do you operate as a franchisor, where locations pay to run using your brand name?</label>
+                            <div class="toggle-group" id="toggle-is-franchisor">
+                                <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                <button type="button" class="toggle-btn active" data-value="no">No</button>
+                            </div>
+                        </div>
+
+                        <div class="input-group conditional hidden" id="group-franchise-utilities">
+                            <label>Who pays the utility bills for those franchised locations?</label>
+                            <div class="radio-cards count-2">
+                                <label class="radio-card" for="franchise-corp">
+                                    <input type="radio" name="franchise-bills" id="franchise-corp" value="corporate" checked>
+                                    <div class="radio-card-inner">
+                                        <span class="radio-card-title">Corporate pays</span>
+                                        <span class="radio-card-desc">Parent company billed</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card" for="franchise-franchisee">
+                                    <input type="radio" name="franchise-bills" id="franchise-franchisee" value="franchisee">
+                                    <div class="radio-card-inner">
+                                        <span class="radio-card-title">Franchisee pays</span>
+                                        <span class="radio-card-desc">Operator pays bill directly</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 31. Financial Portfolio and Investment Architecture -->
+                    <div class="section-card">
+                        <h3 class="card-section-title">31. Financial Portfolio and Investment Architecture</h3>
+                        
+                        <div class="input-group">
+                            <label>Is your company a bank, asset manager, private equity firm, or venture capital fund?</label>
+                            <div class="toggle-group" id="toggle-is-finance-firm">
+                                <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                <button type="button" class="toggle-btn active" data-value="no">No</button>
+                            </div>
+                        </div>
+
+                        <div class="input-group conditional hidden" id="group-financed-emissions">
+                            <label>Do you publicly report the "Financed Emissions" of your investment portfolio?</label>
+                            <div class="toggle-group" id="toggle-financed-reported">
+                                <button type="button" class="toggle-btn" data-value="yes">Yes</button>
+                                <button type="button" class="toggle-btn active" data-value="no">No</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Navigation -->
+            <div class="form-nav" id="form-nav">
+                <button class="btn btn-ghost" id="btn-back" disabled>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    Back
+                </button>
+                <div class="save-progress-wrap">
+                    <button class="btn btn-ghost btn-save-progress" id="btn-save-progress" type="button">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        Save progress
+                    </button>
+                    <span class="save-status" id="save-status" role="status" aria-live="polite">Not saved yet</span>
+                </div>
+                <div class="step-indicator-dots" id="step-dots">
+                    <span class="dot active" data-step="1"></span>
+                    <span class="dot" data-step="2"></span>
+                    <span class="dot" data-step="3"></span>
+                    <span class="dot" data-step="4"></span>
+                    <span class="dot" data-step="5"></span>
+                    <span class="dot" data-step="6"></span>
+                    <span class="dot" data-step="7"></span>
+                    <span class="dot" data-step="8"></span>
+                </div>
+                <button class="btn btn-primary" id="btn-next">
+                    Continue
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Success overlay -->
+    <div class="success-overlay" id="success-overlay">
+        <div class="success-content" id="success-content">
+            <div class="success-icon" id="success-icon">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#8CC63F" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M8 12l3 3 5-5"/>
+                </svg>
+            </div>
+            <h2 id="success-title">Onboarding Complete</h2>
+            <p id="success-message">Your onboarding details have been saved to Firebase. CarbonLens is ready to track and compute your Scope 1, Scope 2, and Scope 3 footprints.</p>
+
+            <div class="ai-questionnaire-status" id="ai-questionnaire-status" role="status" aria-live="polite" hidden></div>
+
+            <form class="ai-questionnaire-form" id="ai-questionnaire-form" hidden>
+                <div class="ai-questionnaire-summary" id="ai-questionnaire-summary"></div>
+                <div class="ai-question-list" id="ai-question-list"></div>
+                <button type="submit" class="btn btn-primary" id="btn-save-ai-answers">
+                    Save AI Answers
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+            </form>
+
+            <button class="btn btn-primary" id="btn-close-success">
+                Back to Dashboard
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
+

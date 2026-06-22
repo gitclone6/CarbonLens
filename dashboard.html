@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CarbonLens</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Google+Sans:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050e04;
+      --bg-deep: #030804;
+      --bg-elevated: #0a1509;
+      --panel: rgba(15, 31, 13, 0.72);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-soft: rgba(255, 255, 255, 0.055);
+      --text-primary: #f7f8f2;
+      --text-secondary: rgba(255, 255, 255, 0.58);
+      --text-tertiary: rgba(255, 255, 255, 0.34);
+      --accent-green: #8ab840;
+      --accent-green-deep: #5a7f27;
+      --accent-green-bright: #a3e635;
+      --pill-bg: rgba(90, 127, 39, 0.14);
+      --pill-bg-active: rgba(90, 127, 39, 0.24);
+      --dot-color: rgba(163, 230, 53, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: 'Inter', 'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      height: 100%;
+      overflow-x: hidden;
+    }
+
+    /* ---------- Particle / dotted background ---------- */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: var(--bg);
+    }
+
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 900px 500px at 62% 18%, rgba(90, 127, 39, 0.13), transparent 60%),
+        radial-gradient(ellipse 760px 460px at 22% 84%, rgba(163, 230, 53, 0.055), transparent 62%),
+        radial-gradient(ellipse 1200px 800px at 50% 100%, rgba(0, 0, 0, 0.55), transparent 60%);
+    }
+
+    /* ---------- Layout shell ---------- */
+    .app {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .document-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(3, 8, 4, 0.84);
+      backdrop-filter: blur(18px);
+    }
+
+    .document-gate[hidden] {
+      display: none;
+    }
+
+    .document-panel {
+      width: min(640px, 100%);
+      border: 1px solid rgba(138, 184, 64, 0.2);
+      border-radius: 22px;
+      background: rgba(10, 21, 9, 0.94);
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.52), 0 0 60px rgba(90, 127, 39, 0.12);
+      padding: 28px;
+    }
+
+    .document-kicker {
+      color: var(--accent-green-bright);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .document-panel h1 {
+      font-family: 'Google Sans', 'Inter', sans-serif;
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .document-panel p {
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .document-request-list {
+      display: grid;
+      gap: 10px;
+      margin: 0 0 18px;
+    }
+
+    .document-request-item {
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      padding: 12px 13px;
+    }
+
+    .document-request-item strong {
+      display: block;
+      color: var(--text-primary);
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+
+    .document-request-item p {
+      margin: 0 0 6px;
+      font-size: 12.5px;
+    }
+
+    .document-request-item small {
+      display: block;
+      color: var(--text-tertiary);
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+
+    .document-upload {
+      display: block;
+      border: 1px dashed rgba(163, 230, 53, 0.34);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.035);
+      padding: 20px;
+      cursor: pointer;
+      transition: border-color 160ms ease, background 160ms ease;
+    }
+
+    .document-upload:hover {
+      border-color: rgba(163, 230, 53, 0.58);
+      background: rgba(90, 127, 39, 0.1);
+    }
+
+    .document-upload strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .document-upload span {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .document-upload input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .document-file-list {
+      display: grid;
+      gap: 8px;
+      margin: 16px 0 20px;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .document-file-list div {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.045);
+      overflow-wrap: anywhere;
+    }
+
+    .document-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .document-continue {
+      border: 1px solid rgba(138, 184, 64, 0.34);
+      border-radius: 24px;
+      background: rgba(90, 127, 39, 0.22);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 11px 18px;
+      cursor: pointer;
+    }
+
+    .document-continue:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    /* ---------- Sidebar ---------- */
+    .sidebar {
+      width: 298px;
+      flex-shrink: 0;
+      background: rgba(5, 14, 4, 0.76);
+      border-right: 1px solid var(--border-soft);
+      padding: 22px 20px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      backdrop-filter: blur(6px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 22px;
+    }
+
+    .brand-name {
+      font-family: 'Google Sans', 'Inter', sans-serif;
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: -0.3px;
+      color: #fff;
+    }
+
+    .tab-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 7px 13px;
+      border-radius: 18px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab.active {
+      background: var(--pill-bg);
+      color: var(--text-primary);
+      box-shadow: inset 0 0 0 1px rgba(138, 184, 64, 0.16);
+    }
+
+    .tab svg {
+      width: 15px;
+      height: 15px;
+      opacity: 0.85;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 22px;
+    }
+
+    .search-box svg {
+      width: 15px;
+      height: 15px;
+      color: var(--text-tertiary);
+      flex-shrink: 0;
+    }
+
+    .search-box input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 13.5px;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    .search-box input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .section-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      letter-spacing: 0.3px;
+      margin: 14px 0 10px 4px;
+    }
+
+    .section-label:first-of-type {
+      margin-top: 0;
+    }
+
+    .proj-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .proj-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 7px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .proj-item:hover {
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      flex-shrink: 0;
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    .thumb.t1 {
+      background: linear-gradient(145deg, #153211, #050e04 58%, #8ab840);
+    }
+
+    .thumb.t2 {
+      background: linear-gradient(145deg, #f2f5e9, #b8d889 68%, #5a7f27);
+    }
+
+    .thumb.t3 {
+      background: linear-gradient(150deg, #e8eadf, #a3b77b 68%, #243f17);
+    }
+
+    .thumb.t4 {
+      background: linear-gradient(160deg, #1e3b18, #081007 72%);
+    }
+
+    .thumb.t5 {
+      background: linear-gradient(160deg, #f1f2ea, #d2dcc1 60%, #8ab840);
+    }
+
+    .thumb.t6 {
+      background: linear-gradient(160deg, #ede9d7, #aec87c 70%, #5a7f27);
+    }
+
+    .thumb.t7 {
+      background: linear-gradient(160deg, #d9ddd0, #6f883e 72%, #0d1e0a);
+    }
+
+    .proj-meta {
+      overflow: hidden;
+    }
+
+    .proj-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+
+    .proj-sub {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    .proj-sub svg {
+      width: 11px;
+      height: 11px;
+      flex-shrink: 0;
+    }
+
+    .upload-more-docs {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 100%;
+      border: 1px solid rgba(138, 184, 64, 0.24);
+      border-radius: 12px;
+      background: rgba(90, 127, 39, 0.14);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+    }
+
+    .upload-more-docs:hover {
+      border-color: rgba(163, 230, 53, 0.42);
+      background: rgba(90, 127, 39, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .upload-more-docs[aria-busy="true"] {
+      opacity: 0.72;
+      cursor: progress;
+      transform: none;
+    }
+
+    .upload-more-docs svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .upload-more-docs input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ---------- Topbar ---------- */
+    .topbar {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 298px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 18px;
+      padding: 18px 26px;
+      z-index: 4;
+    }
+
+    .topbar .icon-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+
+    .topbar .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+    }
+
+    .topbar svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .gift-wrap {
+      position: relative;
+    }
+
+    .dot-badge {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-green-bright);
+      box-shadow: 0 0 0 2px var(--bg);
+    }
+
+    .top-logo {
+      height: 34px;
+      max-width: 150px;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* ---------- Main content ---------- */
+    .main {
+      flex: 1;
+      position: relative;
+      padding: 112px 48px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .announce-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 8px 6px 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 34px;
+      backdrop-filter: blur(8px);
+    }
+
+    .announce-pill .accent {
+      color: var(--accent-green);
+      font-weight: 500;
+    }
+
+    .announce-pill .x-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.07);
+      cursor: pointer;
+    }
+
+    .announce-pill .x-btn svg {
+      width: 10px;
+      height: 10px;
+    }
+
+    .hero-row {
+      width: 100%;
+      max-width: 826px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 26px;
+      gap: 24px;
+    }
+
+    .hero-title {
+      font-family: 'Google Sans', 'Inter', sans-serif;
+      font-size: 50px;
+      font-weight: 400;
+      letter-spacing: -1px;
+      color: #fff;
+      line-height: 1.05;
+      white-space: nowrap;
+    }
+
+    .start-btn {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(90, 127, 39, 0.18);
+      border: 1px solid rgba(138, 184, 64, 0.28);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 11px 18px;
+      border-radius: 24px;
+      cursor: pointer;
+      white-space: nowrap;
+      margin-bottom: 6px;
+    }
+
+    .start-btn:hover {
+      background: rgba(90, 127, 39, 0.28);
+      border-color: rgba(163, 230, 53, 0.35);
+      box-shadow: 0 0 28px rgba(90, 127, 39, 0.22);
+    }
+
+    .start-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .prompt-card {
+      width: 100%;
+      max-width: 826px;
+      background: rgba(15, 31, 13, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 24px 16px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42), 0 0 46px rgba(90, 127, 39, 0.08);
+    }
+
+    .prompt-textarea {
+      width: 100%;
+      min-height: 78px;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      color: var(--text-primary);
+      font-size: 16px;
+      font-family: inherit;
+      line-height: 1.5;
+    }
+
+    .prompt-textarea::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .prompt-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .circle-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .circle-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .circle-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .mode-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--pill-bg-active);
+      color: var(--text-primary);
+      border: 1px solid rgba(138, 184, 64, 0.18);
+      border-radius: 18px;
+      padding: 7px 12px 7px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .mode-pill svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .mode-pill.ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .flash-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(90, 127, 39, 0.12);
+      border: 1px solid rgba(138, 184, 64, 0.18);
+      border-radius: 18px;
+      padding: 7px 12px;
+      font-size: 13px;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .flash-pill svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .flash-pill .star {
+      color: var(--accent-green-bright);
+    }
+
+    .send-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent-green-deep);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 0 18px rgba(90, 127, 39, 0.34);
+    }
+
+    .send-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Suggestion chips */
+    .chip-row {
+      width: 100%;
+      max-width: 826px;
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border-soft);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      padding: 8px 14px;
+      border-radius: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 260px;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      background: rgba(90, 127, 39, 0.15);
+      border-color: rgba(138, 184, 64, 0.22);
+      color: var(--text-primary);
+    }
+
+    /* ---------- Inspiration section ---------- */
+    .inspire-section {
+      width: 100%;
+      margin-top: 64px;
+    }
+
+    .inspire-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .inspire-title {
+      font-size: 19px;
+      font-weight: 500;
+      color: #fff;
+    }
+
+    .arrow-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .arrow-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .arrow-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .arrow-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      width: 100%;
+    }
+
+    .gallery-card {
+      position: relative;
+      aspect-ratio: 4/4.6;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05);
+      background: linear-gradient(145deg, rgba(30, 59, 24, 0.25), rgba(5, 14, 4, 0.85));
+      border: 1px solid rgba(163, 230, 53, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px;
+      box-sizing: border-box;
+      transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .gallery-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(163, 230, 53, 0.35);
+      box-shadow: 0 16px 36px rgba(90, 127, 39, 0.18), 0 0 1px rgba(163, 230, 53, 0.4);
+    }
+
+    .upload-icon-container {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(163, 230, 53, 0.08);
+      border: 1px solid rgba(163, 230, 53, 0.15);
+      color: var(--accent-green-bright);
+      margin-bottom: 20px;
+      transition: background 0.3s ease, transform 0.3s ease;
+    }
+
+    .gallery-card:hover .upload-icon-container {
+      background: rgba(163, 230, 53, 0.18);
+      transform: scale(1.05);
+    }
+
+    .upload-icon-container.pdf {
+      color: #ef4444;
+      background: rgba(239, 68, 68, 0.08);
+      border-color: rgba(239, 68, 68, 0.15);
+    }
+
+    .gallery-card:hover .upload-icon-container.pdf {
+      background: rgba(239, 68, 68, 0.18);
+    }
+
+    .upload-icon-container.xls {
+      color: #10b981;
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.15);
+    }
+
+    .gallery-card:hover .upload-icon-container.xls {
+      background: rgba(16, 185, 129, 0.18);
+    }
+
+    .upload-card-body {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .upload-card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 6px;
+      word-break: break-all;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.45;
+    }
+
+    .upload-card-date {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .upload-card-status-badge {
+      align-self: flex-start;
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .upload-card-status-badge.completed {
+      background: rgba(163, 230, 53, 0.1);
+      color: var(--accent-green-bright);
+      border-color: rgba(163, 230, 53, 0.2);
+    }
+
+    .upload-card-status-badge.pending {
+      background: rgba(245, 158, 11, 0.1);
+      color: #f59e0b;
+      border-color: rgba(245, 158, 11, 0.2);
+    }
+
+    .upload-card-status-badge.error {
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+      border-color: rgba(239, 68, 68, 0.2);
+    }
+
+    .gallery-card.empty-upload-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.01) 0%, rgba(255, 255, 255, 0.02) 100%);
+      border: 1px dashed rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      box-sizing: border-box;
+      color: var(--text-tertiary);
+      text-align: center;
+      box-shadow: none;
+      transform: none !important;
+    }
+
+    .empty-upload-card-icon {
+      font-size: 26px;
+      margin-bottom: 12px;
+      opacity: 0.6;
+    }
+
+    .empty-upload-card-text {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .empty-upload-card-text strong {
+      color: var(--text-primary);
+    }
+
+    /* ---------- Scrollbar ---------- */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #1e3b18;
+      border-radius: 8px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #5a7f27;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #050e04;
+    }
+
+    @media (max-width: 1100px) {
+      .gallery {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <canvas id="bg-canvas"></canvas>
+  <div class="bg-vignette"></div>
+
+  <section class="document-gate" id="document-gate" hidden aria-labelledby="document-title">
+    <div class="document-panel">
+      <div class="document-kicker">Document step</div>
+      <h1 id="document-title">Upload the documents requested by CarbonAI</h1>
+      <p id="document-summary">Select the supporting files for the answers you just submitted. After this step, your
+        dashboard will open.</p>
+
+      <div class="document-request-list" id="document-request-list"></div>
+
+      <label class="document-upload" for="document-upload">
+        <strong>Choose documents</strong>
+        <span>PDF, CSV, Excel, Word, and image files are accepted. You can select more than one file.</span>
+        <input id="document-upload" type="file" multiple accept=".pdf,.csv,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg">
+      </label>
+
+      <div class="document-file-list" id="document-file-list" aria-live="polite">
+        <div>No documents selected yet.</div>
+      </div>
+
+      <div class="document-actions">
+        <button class="document-continue" id="document-continue" type="button" disabled>Continue to dashboard</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-name">CarbonLens</span>
+      </div>
+
+      <div class="tab-row">
+        <div class="tab active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          MyDoc
+        </div>
+        <div href="workspace.html" class="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          My Workspace
+        </div>
+      </div>
+
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input type="text" placeholder="Search Docs">
+      </div>
+
+      <div class="section-label">Uploaded Documents</div>
+      <div class="proj-list" id="uploaded-docs-list">
+        <div class="proj-item" style="opacity:0.5">
+          <div class="proj-meta">
+            <div class="proj-sub">No documents uploaded yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <label class="upload-more-docs" id="upload-more-docs-button" for="upload-more-docs-input"
+        title="Upload more documents">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        <span>Upload more documents</span>
+        <input id="upload-more-docs-input" type="file" multiple
+          accept=".pdf,.csv,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg">
+      </label>
+
+    </aside>
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="icon-btn gift-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="8" width="18" height="13" rx="1" />
+          <path d="M3 12h18M12 8v13" />
+          <path d="M12 8c-1.5 0-3-1-3-2.5S10 3 11.5 3 14 4.5 14 6c0-1.5 1-3 2.5-3S19 4.5 19 6s-1.5 2-3 2" />
+        </svg>
+        <span class="dot-badge"></span>
+      </div>
+      <img class="top-logo" src="carbon-lens/figmaAssets/logo-1.png" alt="CarbonLens logo">
+    </div>
+
+    <!-- MAIN -->
+    <main class="main">
+
+      <div class="hero-row">
+        <div class="hero-title">Welcome to CarbonLens..</div>
+        <button class="start-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Start with your design
+        </button>
+      </div>
+
+      <div class="prompt-card">
+        <textarea class="prompt-textarea" placeholder="What native mobile app shall we design?"></textarea>
+        <div class="prompt-toolbar">
+          <div class="toolbar-left">
+            <button class="circle-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </button>
+          </div>
+          <div class="toolbar-right">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"
+              style="color:var(--text-secondary)">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.5 9.5a2.5 2.5 0 1 1 3 2.45c-.7.16-1.5.7-1.5 1.55v.5" />
+              <circle cx="12" cy="17" r=".3" fill="currentColor" />
+            </svg>
+            <div class="flash-pill">
+              <svg class="star" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l1.6 6.4L20 10l-6.4 1.6L12 18l-1.6-6.4L4 10l6.4-1.6z" />
+              </svg>
+              CarbonAI
+            </div>
+            <button class="circle-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12a9 9 0 1 1-2.6-6.36" />
+                <path d="M21 4v6h-6" />
+              </svg>
+            </button>
+            <button class="send-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M12 19V5M5 12l7-7 7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chip-row">
+        <div class="chip">Make me an app for discovering Califor…</div>
+        <div class="chip">A trip packing checklist app that sugge…</div>
+        <div class="chip">Make me an app for people who love ski…</div>
+      </div>
+
+      <div class="inspire-section">
+        <div class="inspire-head">
+          <div class="inspire-title">Recent Uploads</div>
+          <div class="arrow-controls">
+            <div class="arrow-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </div>
+            <div class="arrow-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="gallery" id="recent-uploads-gallery">
+          <div class="gallery-card empty-upload-card">
+            <div class="empty-upload-card-icon">📁</div>
+            <div class="empty-upload-card-text">
+              <strong>No uploads yet</strong><br>
+              Add documents in the sidebar to start analysis.
+            </div>
+          </div>
+          <div class="gallery-card empty-upload-card">
+            <div class="empty-upload-card-icon" style="opacity: 0.2">📄</div>
+            <div class="empty-upload-card-text" style="opacity: 0.4">Pending upload</div>
+          </div>
+          <div class="gallery-card empty-upload-card">
+            <div class="empty-upload-card-icon" style="opacity: 0.2">📄</div>
+            <div class="empty-upload-card-text" style="opacity: 0.4">Pending upload</div>
+          </div>
+          <div class="gallery-card empty-upload-card">
+            <div class="empty-upload-card-icon" style="opacity: 0.2">📄</div>
+            <div class="empty-upload-card-text" style="opacity: 0.4">Pending upload</div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+    import { getDatabase, ref, push, set, get, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDdGdkZeNVzW83SyMh5N_QAGKjJ2oulYCA",
+      authDomain: "carbonlens3-1b4d1.firebaseapp.com",
+      databaseURL: "https://carbonlens3-1b4d1-default-rtdb.firebaseio.com",
+      projectId: "carbonlens3-1b4d1",
+      storageBucket: "carbonlens3-1b4d1.firebasestorage.app",
+      messagingSenderId: "341540244539",
+      appId: "1:341540244539:web:379ae1814435c7e3b6a01e",
+      measurementId: "G-9QQ2JEVWZG"
+    };
+
+    const fbApp = initializeApp(firebaseConfig);
+    const fbAuth = getAuth(fbApp);
+    const fbDb = getDatabase(fbApp);
+    const acceptedDocumentTypes = ".pdf,.csv,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg";
+
+    // ---------- Helper: File → base64 ----------
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function formatUploadDate(value) {
+      if (!value) return '';
+      if (typeof value === 'number') {
+        return new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+      const parsed = new Date(value);
+      if (!Number.isNaN(parsed.getTime())) {
+        return parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+      return String(value);
+    }
+
+    function uploadSortValue(doc) {
+      const raw = doc.uploadedAtRaw || doc.uploadedAtClient || doc.uploadedAt || '';
+      if (typeof raw === 'number') return raw;
+      const parsed = new Date(raw).getTime();
+      return Number.isNaN(parsed) ? 0 : parsed;
+    }
+
+    function extractionLabel(doc) {
+      const extractionStatus = doc.extractionStatus || '';
+      const processingStatus = doc.processingStatus || '';
+      if (extractionStatus === 'completed' || processingStatus === 'extraction_completed') return 'Extracted';
+      if (extractionStatus === 'needs_ocr' || processingStatus === 'needs_ocr') return 'Needs OCR';
+      if (extractionStatus === 'extraction_failed' || processingStatus === 'extraction_failed') return 'Extraction failed';
+      if (processingStatus === 'pending_extraction') return 'Pending extraction';
+      return '';
+    }
+
+    // ---------- Helper: file-type icon class ----------
+    function thumbClassForFile(fileName) {
+      const ext = (fileName.split('.').pop() || '').toLowerCase();
+      const map = { pdf: 't1', csv: 't2', xlsx: 't3', xls: 't3', doc: 't5', docx: 't5', png: 't6', jpg: 't7', jpeg: 't7' };
+      return map[ext] || 't4';
+    }
+
+    // ---------- Render uploaded docs in sidebar ----------
+    const uploadedDocsList = document.getElementById('uploaded-docs-list');
+    const uploadMoreInput = document.getElementById('upload-more-docs-input');
+    const uploadMoreButton = document.getElementById('upload-more-docs-button');
+    let uploadedDocsCache = [];
+
+    function renderUploadedDocsInSidebar(docs) {
+      if (!uploadedDocsList) return;
+      uploadedDocsList.innerHTML = '';
+      if (!docs || docs.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'proj-item';
+        empty.style.opacity = '0.5';
+        empty.innerHTML = '<div class="proj-meta"><div class="proj-sub">No documents uploaded yet.</div></div>';
+        uploadedDocsList.appendChild(empty);
+        return;
+      }
+      docs.forEach(doc => {
+        const item = document.createElement('div');
+        item.className = 'proj-item';
+        const tc = thumbClassForFile(doc.fileName);
+
+        const thumb = document.createElement('div');
+        thumb.className = `thumb ${tc}`;
+
+        const meta = document.createElement('div');
+        meta.className = 'proj-meta';
+
+        const title = document.createElement('div');
+        title.className = 'proj-title';
+        title.textContent = doc.fileName || 'Untitled document';
+
+        const sub = document.createElement('div');
+        sub.className = 'proj-sub';
+        sub.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+        const status = extractionLabel(doc);
+        const detail = document.createElement('span');
+        detail.textContent = [doc.uploadedAt || 'Just now', status].filter(Boolean).join(' - ');
+        sub.appendChild(detail);
+
+        meta.append(title, sub);
+        item.append(thumb, meta);
+        uploadedDocsList.appendChild(item);
+      });
+    }
+
+    function esc(str) {
+      return String(str == null ? '' : str).replace(/[&<>"']/g, ch =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function renderRecentUploadsCards(docs) {
+      const galleryEl = document.getElementById('recent-uploads-gallery');
+      if (!galleryEl) return;
+      galleryEl.innerHTML = '';
+
+      // Take the last 4 uploaded documents (docs is already sorted by date desc)
+      const recentDocs = docs.slice(0, 4);
+
+      if (recentDocs.length === 0) {
+        // Render 4 empty placeholder cards
+        for (let i = 0; i < 4; i++) {
+          const placeholderCard = document.createElement('div');
+          placeholderCard.className = 'gallery-card empty-upload-card';
+          if (i === 0) {
+            placeholderCard.innerHTML = `
+            <div class="empty-upload-card-icon">📁</div>
+            <div class="empty-upload-card-text">
+              <strong>No uploads yet</strong><br>
+              Add documents in the sidebar to start analysis.
+            </div>
+          `;
+          } else {
+            placeholderCard.innerHTML = `
+            <div class="empty-upload-card-icon" style="opacity: 0.2">📄</div>
+            <div class="empty-upload-card-text" style="opacity: 0.4">Pending upload</div>
+          `;
+          }
+          galleryEl.appendChild(placeholderCard);
+        }
+        return;
+      }
+
+      recentDocs.forEach(doc => {
+        const card = document.createElement('div');
+        card.className = 'gallery-card upload-card';
+
+        const ext = (doc.fileName.split('.').pop() || '').toLowerCase();
+        let iconClass = '';
+        let iconSvg = '';
+
+        if (ext === 'pdf') {
+          iconClass = 'pdf';
+          iconSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M10 13a2 2 0 1 0-4 0v4h4v-4zm8 0a2 2 0 1 0-4 0v4h4v-4zM6 17h12"/></svg>`;
+        } else if (['xlsx', 'xls', 'csv'].includes(ext)) {
+          iconClass = 'xls';
+          iconSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>`;
+        } else {
+          iconClass = 'generic';
+          iconSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
+        }
+
+        let statusClass = 'pending';
+        let statusText = doc.processingStatus || 'Pending';
+        if (doc.processingStatus === 'completed' || doc.extractionStatus === 'completed' || doc.extractionStatus === 'extraction_completed') {
+          statusClass = 'completed';
+          statusText = 'Completed';
+        } else if (doc.processingStatus === 'error' || doc.extractionStatus === 'extraction_failed') {
+          statusClass = 'error';
+          statusText = 'Failed';
+        }
+
+        card.innerHTML = `
+        <div class="upload-icon-container ${iconClass}">
+          ${iconSvg}
+        </div>
+        <div class="upload-card-body">
+          <div class="upload-card-title">${esc(doc.fileName)}</div>
+          <div class="upload-card-date">${esc(doc.uploadedAt || 'Just now')}</div>
+          <span class="upload-card-status-badge ${statusClass}">${statusText}</span>
+        </div>
+      `;
+
+        galleryEl.appendChild(card);
+      });
+
+      // Fill remaining cards to keep the 4-column layout symmetric
+      for (let i = recentDocs.length; i < 4; i++) {
+        const placeholderCard = document.createElement('div');
+        placeholderCard.className = 'gallery-card empty-upload-card';
+        placeholderCard.innerHTML = `
+        <div class="empty-upload-card-icon" style="opacity: 0.2">📄</div>
+        <div class="empty-upload-card-text" style="opacity: 0.4">Pending upload</div>
+      `;
+        galleryEl.appendChild(placeholderCard);
+      }
+    }
+
+    // ---------- Load docs from Firebase on auth ----------
+    let currentUid = null;
+
+    async function loadUploadedDocsFromFirebase(uid) {
+      try {
+        const snap = await get(ref(fbDb, `accounts/${uid}/uploadedDocuments`));
+        if (!snap.exists()) {
+          uploadedDocsCache = [];
+          renderUploadedDocsInSidebar([]);
+          renderRecentUploadsCards([]);
+          return;
+        }
+        const data = snap.val();
+        const docs = Object.entries(data).map(([id, d]) => ({
+          id,
+          fileName: d.fileName,
+          uploadedAt: formatUploadDate(d.uploadedAtClient || d.uploadedAt),
+          uploadedAtRaw: d.uploadedAt || d.uploadedAtClient || '',
+          processingStatus: d.processingStatus || '',
+          extractionStatus: d.extraction?.status || ''
+        })).sort((a, b) => uploadSortValue(b) - uploadSortValue(a));
+        uploadedDocsCache = docs;
+        renderUploadedDocsInSidebar(uploadedDocsCache);
+        renderRecentUploadsCards(uploadedDocsCache);
+      } catch (err) {
+        console.warn('Could not load uploaded docs from Firebase:', err);
+      }
+    }
+
+    onAuthStateChanged(fbAuth, user => {
+      if (user) {
+        currentUid = user.uid;
+        loadUploadedDocsFromFirebase(user.uid);
+        window.setTimeout(() => {
+          if (documentGate && shouldShowDocumentGate()) {
+            renderDocumentRequest(user.uid);
+          }
+        }, 0);
+      } else {
+        currentUid = null;
+        uploadedDocsCache = [];
+        renderUploadedDocsInSidebar([]);
+        renderRecentUploadsCards([]);
+      }
+    });
+    const documentGate = document.getElementById('document-gate');
+    const documentUpload = document.getElementById('document-upload');
+    const documentFileList = document.getElementById('document-file-list');
+    const documentContinue = document.getElementById('document-continue');
+    const documentRequestList = document.getElementById('document-request-list');
+    const documentSummary = document.getElementById('document-summary');
+    const documentGateFlag = 'carbonlens:dashboardNeedsDocuments';
+
+    function shouldShowDocumentGate() {
+      try {
+        return window.location.hash === '#documents'
+          || window.sessionStorage.getItem(documentGateFlag) === 'true';
+      } catch (error) {
+        return window.location.hash === '#documents';
+      }
+    }
+
+    function readSessionDocumentRequest() {
+      try {
+        const stored = window.sessionStorage.getItem('carbonlens:documentRequest');
+        return stored ? JSON.parse(stored) : null;
+      } catch (error) {
+        console.warn('Failed to read document request from session storage:', error);
+        return null;
+      }
+    }
+
+    function saveDocumentRequestToSession(payload) {
+      try {
+        window.sessionStorage.setItem('carbonlens:documentRequest', JSON.stringify(payload));
+      } catch (error) {
+        console.warn('Could not cache document request for dashboard:', error);
+      }
+    }
+
+    function normalizeDashboardDocumentRequest(rawRequest = {}) {
+      const sourceDocuments = Array.isArray(rawRequest.required_documents)
+        ? rawRequest.required_documents
+        : Array.isArray(rawRequest.document_manifest)
+          ? rawRequest.document_manifest
+          : [];
+
+      return {
+        ...rawRequest,
+        document_request_summary: rawRequest.document_request_summary
+          || 'Upload the required documents CarbonAI identified from your assessment data.',
+        required_documents: sourceDocuments.map((doc, index) => ({
+          document_id: doc.document_id || `document_${index + 1}`,
+          title: doc.title || doc.document_title || `Required document ${index + 1}`,
+          description: doc.description || doc.user_instructions || '',
+          reason: doc.reason || doc.ghg_scope_category || '',
+          accepted_file_types: Array.isArray(doc.accepted_file_types)
+            ? doc.accepted_file_types
+            : Array.isArray(doc.acceptable_file_types)
+              ? doc.acceptable_file_types
+              : [],
+          data_points_to_extract: Array.isArray(doc.data_points_to_extract) ? doc.data_points_to_extract : [],
+          priority_level: doc.priority_level || ''
+        }))
+      };
+    }
+
+    function applyDocumentRequest(payload) {
+      const normalized = normalizeDashboardDocumentRequest(payload || {});
+
+      if (normalized.document_request_summary && documentSummary) {
+        documentSummary.textContent = normalized.document_request_summary;
+      }
+
+      if (!documentRequestList) return;
+      documentRequestList.innerHTML = '';
+
+      if (!normalized.required_documents.length) {
+        const item = document.createElement('div');
+        item.className = 'document-request-item';
+        const title = document.createElement('strong');
+        title.textContent = 'No recommended documents found';
+        const desc = document.createElement('p');
+        desc.textContent = 'Upload any PDF document and CarbonLens will queue it for extraction.';
+        item.append(title, desc);
+        documentRequestList.appendChild(item);
+        return;
+      }
+
+      normalized.required_documents.forEach(doc => {
+        const item = document.createElement('div');
+        item.className = 'document-request-item';
+
+        const title = document.createElement('strong');
+        title.textContent = doc.title;
+
+        const desc = document.createElement('p');
+        desc.textContent = doc.description || doc.reason || '';
+
+        const types = document.createElement('small');
+        const accepted = Array.isArray(doc.accepted_file_types) && doc.accepted_file_types.length
+          ? doc.accepted_file_types.map(type => String(type).replace(/^\./, '').toUpperCase()).join(', ')
+          : 'Various formats';
+        types.textContent = `Accepted formats: ${accepted}`;
+
+        item.append(title, desc, types);
+        documentRequestList.appendChild(item);
+      });
+    }
+
+    async function loadDocumentRequestFromFirebase(uid) {
+      if (!uid) return null;
+
+      const readRequestAtPath = async (path) => {
+        const snap = await get(ref(fbDb, path));
+        if (!snap.exists()) return null;
+        return { ...snap.val(), databasePath: path };
+      };
+
+      try {
+        const lastSubmissionId = window.sessionStorage.getItem('carbonlens:lastGeminiSubmissionId') || '';
+        if (lastSubmissionId) {
+          const directPath = `accounts/${uid}/geminiQuestionnaires/${lastSubmissionId}/documentRequest`;
+          const directRequest = await readRequestAtPath(directPath);
+          if (directRequest) return directRequest;
+        }
+      } catch (error) {
+        console.warn('Could not read last Gemini submission id:', error);
+      }
+
+      const snap = await get(ref(fbDb, `accounts/${uid}/geminiQuestionnaires`));
+      if (!snap.exists()) return null;
+
+      const candidates = [];
+      Object.entries(snap.val() || {}).forEach(([submissionId, questionnaire]) => {
+        const request = questionnaire?.documentRequest;
+        if (!request) return;
+        const generatedAt = typeof request.generatedAt === 'number'
+          ? request.generatedAt
+          : new Date(request.generatedAtClient || request.generatedAt || 0).getTime();
+        candidates.push({
+          ...request,
+          submissionId,
+          databasePath: request.databasePath || `accounts/${uid}/geminiQuestionnaires/${submissionId}/documentRequest`,
+          sortValue: Number.isNaN(generatedAt) ? 0 : generatedAt
+        });
+      });
+
+      candidates.sort((a, b) => b.sortValue - a.sortValue);
+      return candidates[0] || null;
+    }
+
+    async function renderDocumentRequest(uid = currentUid) {
+      try {
+        let payload = readSessionDocumentRequest();
+        if (!payload && uid) {
+          payload = await loadDocumentRequestFromFirebase(uid);
+          if (payload) saveDocumentRequestToSession(payload);
+        }
+        applyDocumentRequest(payload || {});
+      } catch (error) {
+        console.error('Failed to render document request:', error);
+        applyDocumentRequest({});
+      }
+    }
+
+    function renderSelectedDocuments(files) {
+      if (!documentFileList) return;
+      documentFileList.innerHTML = '';
+      if (!files || files.length === 0) {
+        const emptyItem = document.createElement('div');
+        emptyItem.textContent = 'No documents selected yet.';
+        documentFileList.append(emptyItem);
+        return;
+      }
+      Array.from(files).forEach((file, index) => {
+        const item = document.createElement('div');
+        item.style.display = 'flex';
+        item.style.justifyContent = 'space-between';
+        item.style.alignItems = 'center';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = file.name;
+        nameSpan.style.wordBreak = 'break-all';
+        item.appendChild(nameSpan);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.innerHTML = '&times;';
+        removeBtn.style.background = 'transparent';
+        removeBtn.style.border = 'none';
+        removeBtn.style.color = 'var(--text-tertiary)';
+        removeBtn.style.cursor = 'pointer';
+        removeBtn.style.fontSize = '18px';
+        removeBtn.style.lineHeight = '1';
+        removeBtn.style.padding = '0 5px';
+
+        removeBtn.addEventListener('click', () => {
+          allSelectedFiles.splice(index, 1);
+          renderSelectedDocuments(allSelectedFiles);
+          if (documentContinue) {
+            documentContinue.disabled = allSelectedFiles.length === 0;
+          }
+        });
+
+        item.appendChild(removeBtn);
+        documentFileList.append(item);
+      });
+    }
+
+    if (documentGate && shouldShowDocumentGate()) {
+      renderDocumentRequest();
+      documentGate.hidden = false;
+    }
+
+    let allSelectedFiles = [];
+
+    function isPdfFile(file) {
+      const name = (file?.name || '').toLowerCase();
+      const type = (file?.type || '').toLowerCase();
+      return name.endsWith('.pdf') || type.includes('pdf');
+    }
+
+    function getLastGeminiSubmissionId() {
+      try {
+        return window.sessionStorage.getItem('carbonlens:lastGeminiSubmissionId') || '';
+      } catch (error) {
+        return '';
+      }
+    }
+
+    function buildUploadRequestMetadata() {
+      const request = readSessionDocumentRequest();
+      if (!request) return null;
+      const normalized = normalizeDashboardDocumentRequest(request);
+      return {
+        submissionId: getLastGeminiSubmissionId() || request.submissionId || '',
+        databasePath: request.databasePath || '',
+        summary: normalized.document_request_summary || '',
+        requestedDocumentIds: Array.isArray(normalized.required_documents)
+          ? normalized.required_documents.map(doc => doc.document_id || doc.title || '').filter(Boolean)
+          : []
+      };
+    }
+
+    async function uploadDocumentsToFirebase(files, options = {}) {
+      const selectedFiles = Array.from(files || []);
+      if (!selectedFiles.length) return [];
+      if (!currentUid) {
+        throw new Error('Please sign in before uploading documents.');
+      }
+
+      const now = new Date();
+      const uploadedAtClient = now.toISOString();
+      const dateLabel = formatUploadDate(uploadedAtClient);
+      const requestMetadata = buildUploadRequestMetadata();
+      const uploadedDocs = [];
+
+      for (const file of selectedFiles) {
+        const base64 = await fileToBase64(file);
+        const shouldExtract = isPdfFile(file);
+        const docPayload = {
+          fileName: file.name,
+          fileType: file.type || 'application/octet-stream',
+          fileSizeBytes: file.size,
+          base64Data: base64,
+          uploadedAtClient,
+          uploadedAt: serverTimestamp(),
+          source: options.source || 'dashboard.html',
+          processingStatus: shouldExtract ? 'pending_extraction' : 'uploaded',
+          documentRequest: requestMetadata
+        };
+
+        if (shouldExtract) {
+          docPayload.extraction = {
+            status: 'pending',
+            source: 'dashboard.html',
+            queuedAtClient: uploadedAtClient,
+            worker: 'document_extractor.py'
+          };
+        }
+
+        const docRef = push(ref(fbDb, `accounts/${currentUid}/uploadedDocuments`));
+        await set(docRef, docPayload);
+
+        uploadedDocs.push({
+          id: docRef.key,
+          fileName: file.name,
+          uploadedAt: dateLabel,
+          uploadedAtRaw: uploadedAtClient,
+          processingStatus: docPayload.processingStatus,
+          extractionStatus: docPayload.extraction?.status || ''
+        });
+      }
+
+      uploadedDocsCache = [...uploadedDocs, ...uploadedDocsCache];
+      renderUploadedDocsInSidebar(uploadedDocsCache);
+      renderRecentUploadsCards(uploadedDocsCache);
+      loadUploadedDocsFromFirebase(currentUid);
+      return uploadedDocs;
+    }
+
+    if (documentUpload) {
+      documentUpload.addEventListener('change', () => {
+        const newFiles = Array.from(documentUpload.files);
+        allSelectedFiles = allSelectedFiles.concat(newFiles);
+        renderSelectedDocuments(allSelectedFiles);
+        if (documentContinue) {
+          documentContinue.disabled = allSelectedFiles.length === 0;
+        }
+        // Reset input value so the same file can be selected again if needed
+        documentUpload.value = '';
+      });
+    }
+
+    if (documentContinue) {
+      documentContinue.addEventListener('click', async () => {
+        documentContinue.disabled = true;
+        documentContinue.textContent = 'Uploading...';
+
+        try {
+          await uploadDocumentsToFirebase(allSelectedFiles, { source: 'dashboard-document-gate' });
+          allSelectedFiles = [];
+          renderSelectedDocuments(allSelectedFiles);
+
+        } catch (err) {
+          console.error('Error uploading documents to Firebase:', err);
+          alert(err?.message || 'Some documents could not be uploaded. Please try again.');
+          documentContinue.disabled = allSelectedFiles.length === 0;
+          documentContinue.textContent = 'Continue to dashboard';
+          return;
+        }
+
+        // Clean up and close gate
+        try {
+          window.sessionStorage.removeItem(documentGateFlag);
+        } catch (error) { }
+        if (documentGate) {
+          documentGate.hidden = true;
+        }
+        if (window.location.hash === '#documents') {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+        documentContinue.textContent = 'Continue to dashboard';
+      });
+    }
+
+    if (uploadMoreInput) {
+      uploadMoreInput.setAttribute('accept', acceptedDocumentTypes);
+      uploadMoreInput.addEventListener('change', async () => {
+        const files = Array.from(uploadMoreInput.files || []);
+        uploadMoreInput.value = '';
+        if (!files.length) return;
+
+        const label = uploadMoreButton?.querySelector('span');
+        const originalLabel = label?.textContent || 'Upload more documents';
+        uploadMoreButton?.setAttribute('aria-busy', 'true');
+        if (label) label.textContent = 'Uploading...';
+
+        try {
+          await uploadDocumentsToFirebase(files, { source: 'dashboard-sidebar-upload' });
+        } catch (err) {
+          console.error('Error uploading documents to Firebase:', err);
+          alert(err?.message || 'Some documents could not be uploaded. Please try again.');
+        } finally {
+          uploadMoreButton?.removeAttribute('aria-busy');
+          if (label) label.textContent = originalLabel;
+        }
+      });
+    }
+
+    // Dotted particle / grid background with subtle parallax shimmer
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let w, h, dpr;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const SPACING = 24;
+    let dots = [];
+
+    function buildDots() {
+      dots = [];
+      const cols = Math.ceil(w / SPACING) + 2;
+      const rows = Math.ceil(h / SPACING) + 2;
+      for (let i = 0; i < cols; i++) {
+        for (let j = 0; j < rows; j++) {
+          dots.push({
+            x: i * SPACING,
+            y: j * SPACING,
+            baseAlpha: 0.09 + Math.random() * 0.07,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.4 + Math.random() * 0.5
+          });
+        }
+      }
+    }
+    buildDots();
+    window.addEventListener('resize', buildDots);
+
+    let mouseX = w / 2, mouseY = h * 0.3;
+    window.addEventListener('mousemove', e => {
+      mouseX = e.clientX; mouseY = e.clientY;
+    });
+
+    function draw(t) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#050e04';
+      ctx.fillRect(0, 0, w, h);
+
+      const time = t / 1000;
+
+      for (const d of dots) {
+        const dx = d.x - mouseX;
+        const dy = d.y - mouseY;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const glow = Math.max(0, 1 - dist / 260);
+        const flicker = 0.5 + 0.5 * Math.sin(time * d.speed + d.phase);
+        const alpha = d.baseAlpha * (0.6 + 0.4 * flicker) + glow * 0.18;
+
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, glow > 0.05 ? 1.3 : 1.1, 0, Math.PI * 2);
+        ctx.fillStyle = glow > 0.05
+          ? `rgba(163,230,53,${Math.min(alpha, 0.58)})`
+          : `rgba(255,255,255,${Math.min(alpha, 0.18)})`;
+        ctx.fill();
+      }
+
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+
+</body>
+
+</html>
